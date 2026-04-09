@@ -1,0 +1,6 @@
+#ifndef LIBUSOCKETS_H
+#define LIBUSOCKETS_H
+
+#define LIBUS_RECV_BUFFER_LENGTH 524288
+
+#endif

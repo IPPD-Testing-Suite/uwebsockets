@@ -50,7 +50,7 @@ private:
 
 public:
     bool mightHave(std::string_view key) {
-        if (key.length() < 2) {
+        if (key.length() < 1) {
             return true;
         }
     
@@ -63,7 +63,7 @@ public:
     }
 
     void add(std::string_view key) {
-        if (key.length() >= 2) {
+        if (key.length() >= 1) {
             ScrambleArea s = getFeatures(key);
             s.val = perfectHash(s.val);
             filter[s.p[0]] = 1;

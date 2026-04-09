@@ -9,39 +9,20 @@ OUT ?= .
 WRAPPED_SYSCALLS = -Wl,--wrap=getpeername,--wrap=sendto,--wrap=send,--wrap=recv,--wrap=read,--wrap=listen,--wrap=getaddrinfo,--wrap=freeaddrinfo,--wrap=setsockopt,--wrap=fcntl,--wrap=bind,--wrap=socket,--wrap=epoll_wait,--wrap=epoll_create1,--wrap=timerfd_settime,--wrap=close,--wrap=accept4,--wrap=eventfd,--wrap=timerfd_create,--wrap=epoll_ctl,--wrap=shutdown
 
 oss-fuzz:
-# Copy dictionaries
-	cp *.dict $(OUT)
-# libEpollFuzzer cases
-	# Compile uSockets without -flto
-	rm -rf *.o
-	$(CC) $(CFLAGS) -DLIBUS_NO_SSL -std=c11 -I../uSockets/src -O3 -c ../uSockets/src/*.c ../uSockets/src/eventing/*.c ../uSockets/src/crypto/*.c
-	# Link against object files
-	$(CXX) $(CXXFLAGS) $(WRAPPED_SYSCALLS) -std=c++17 -O3 -DUWS_MOCK_ZLIB -I../src -I../uSockets/src EpollHelloWorld.cpp -o $(OUT)/EpollHelloWorld $(LIB_FUZZING_ENGINE) *.o
-	rm -f EpollHelloWorld.o
-	$(CXX) $(CXXFLAGS) $(WRAPPED_SYSCALLS) -std=c++17 -O3 -DUWS_MOCK_ZLIB -I../src -I../uSockets/src AsyncEpollHelloWorld.cpp -o $(OUT)/AsyncEpollHelloWorld $(LIB_FUZZING_ENGINE) *.o
-	rm -f AsyncEpollHelloWorld.o
-	$(CXX) $(CXXFLAGS) $(WRAPPED_SYSCALLS) -std=c++17 -O3 -DUWS_MOCK_ZLIB -I../src -I../uSockets/src EpollEchoServer.cpp -o $(OUT)/EpollEchoServer $(LIB_FUZZING_ENGINE) *.o
-	rm -f EpollEchoServer.o
-	$(CXX) $(CXXFLAGS) $(WRAPPED_SYSCALLS) -std=c++17 -O3 -DUWS_MOCK_ZLIB -I../src -I../uSockets/src EpollEchoServerPubSub.cpp -o $(OUT)/EpollEchoServerPubSub $(LIB_FUZZING_ENGINE) *.o
-# "Unit tests"
-	$(CXX) $(CXXFLAGS) -std=c++17 -O3 Extensions.cpp -o $(OUT)/Extensions $(LIB_FUZZING_ENGINE)
-	$(CXX) $(CXXFLAGS) -std=c++17 -O3 QueryParser.cpp -o $(OUT)/QueryParser $(LIB_FUZZING_ENGINE)
-	$(CXX) $(CXXFLAGS) -std=c++17 -O3 MultipartParser.cpp -o $(OUT)/MultipartParser $(LIB_FUZZING_ENGINE)
-	$(CXX) $(CXXFLAGS) -std=c++17 -O3 -I../uSockets/src WebSocket.cpp -o $(OUT)/WebSocket $(LIB_FUZZING_ENGINE)
-	$(CXX) $(CXXFLAGS) -std=c++17 -O3 Http.cpp -o $(OUT)/Http $(LIB_FUZZING_ENGINE)
-	$(CXX) $(CXXFLAGS) -DUWS_WITH_PROXY -std=c++17 -O3 Http.cpp -o $(OUT)/HttpWithProxy $(LIB_FUZZING_ENGINE)
-	$(CXX) $(CXXFLAGS) -DUWS_MOCK_ZLIB -std=c++17 -O3 PerMessageDeflate.cpp -o $(OUT)/PerMessageDeflate $(LIB_FUZZING_ENGINE)
-	$(CXX) $(CXXFLAGS) -std=c++17 -O3 TopicTree.cpp -o $(OUT)/TopicTree $(LIB_FUZZING_ENGINE)
+	$(CXX) $(CXXFLAGS) -std=c++17 -O3 bug1_query_oob_fuzzer.cpp -o $(OUT)/bug1_query_oob_fuzzer $(LIB_FUZZING_ENGINE)
+	cd bug1_query_oob_seed_corpus && zip -r $(OUT)/bug1_query_oob_fuzzer_seed_corpus.zip . && cd ..
+	$(CXX) $(CXXFLAGS) -std=c++17 -O3 bug2_handshake_b64_fuzzer.cpp -o $(OUT)/bug2_handshake_b64_fuzzer $(LIB_FUZZING_ENGINE)
+	cd bug2_handshake_b64_seed_corpus && zip -r $(OUT)/bug2_handshake_b64_fuzzer_seed_corpus.zip . && cd ..
+	$(CXX) $(CXXFLAGS) -std=c++17 -O3 bug3_bloom_oob_fuzzer.cpp -o $(OUT)/bug3_bloom_oob_fuzzer $(LIB_FUZZING_ENGINE)
+	cd bug3_bloom_oob_seed_corpus && zip -r $(OUT)/bug3_bloom_oob_fuzzer_seed_corpus.zip . && cd ..
+	$(CXX) $(CXXFLAGS) -std=c++17 -O3 bug4_ext_overflow_fuzzer.cpp -o $(OUT)/bug4_ext_overflow_fuzzer $(LIB_FUZZING_ENGINE)
+	cd bug4_ext_overflow_seed_corpus && zip -r $(OUT)/bug4_ext_overflow_fuzzer_seed_corpus.zip . && cd ..
+	$(CXX) $(CXXFLAGS) -std=c++17 -O3 -I../uSockets/src -I. bug5_utf8_oob_fuzzer.cpp -o $(OUT)/bug5_utf8_oob_fuzzer $(LIB_FUZZING_ENGINE)
+	cd bug5_utf8_oob_seed_corpus && zip -r $(OUT)/bug5_utf8_oob_fuzzer_seed_corpus.zip . && cd ..
 
 regression_test:
-	$(OUT)/EpollEchoServer seed-corpus/EpollEchoServer/regressions/*
-	$(OUT)/EpollHelloWorld seed-corpus/EpollHelloWorld/regressions/*
-	$(OUT)/EpollEchoServerPubSub seed-corpus/EpollEchoServerPubSub/regressions/*
-	# $(OUT)/Extensions seed-corpus/Extensions/regressions/*
-	# $(OUT)/QueryParser seed-corpus/QueryParser/regressions/*
-	$(OUT)/TopicTree seed-corpus/TopicTree/regressions/*
-	$(OUT)/WebSocket seed-corpus/WebSocket/regressions/*
-	$(OUT)/Http seed-corpus/Http/regressions/*
-	$(OUT)/HttpWithProxy seed-corpus/HttpWithProxy/regressions/*
-	# $(OUT)/MultipartParser seed-corpus/MultipartParser/regressions/*
-	$(OUT)/PerMessageDeflate seed-corpus/PerMessageDeflate/regressions/*
+	$(OUT)/bug1_query_oob_fuzzer bug1_query_oob_seed_corpus/*
+	$(OUT)/bug2_handshake_b64_fuzzer bug2_handshake_b64_seed_corpus/*
+	$(OUT)/bug3_bloom_oob_fuzzer bug3_bloom_oob_seed_corpus/*
+	$(OUT)/bug4_ext_overflow_fuzzer bug4_ext_overflow_seed_corpus/*
+	$(OUT)/bug5_utf8_oob_fuzzer bug5_utf8_oob_seed_corpus/*

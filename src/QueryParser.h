@@ -63,7 +63,7 @@ namespace uWS {
                                 /* Only bother with '%' */
                                 if (in[i] == '%') {
                                     /* Do we have enough data for two bytes hex? */
-                                    if (i + 2 >= statementValue.length()) {
+                                    if (i + 2 > statementValue.length()) {
                                         return {};
                                     }
 
